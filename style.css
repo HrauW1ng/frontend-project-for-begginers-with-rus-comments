@@ -1,0 +1,551 @@
+/* ====================================================
+   ФАЙЛ СТИЛЕЙ: style.css
+   Здесь мы описываем ВНЕШНИЙ ВИД нашей страницы.
+   
+   CSS = Cascading Style Sheets (Каскадные таблицы стилей)
+   
+   Синтаксис:
+      селектор { свойство: значение; }
+   
+   Комментарии в CSS пишутся вот так: /* текст * /
+   Они НЕ влияют на стили — только для нас, людей.
+==================================================== */
+
+
+/* ====================================================
+   РАЗДЕЛ 1: CSS-ПЕРЕМЕННЫЕ (Custom Properties)
+   
+   Переменные — это как "настройки" для цветов.
+   Ты задаёшь их один раз в :root (корень страницы),
+   а потом используешь везде через var(--имя-переменной).
+   
+   Смена темы? Просто меняешь значения — и всё поменяется!
+   МОЩЬ CSS-переменных именно в этом.
+==================================================== */
+:root {
+    /* --- Цвета светлой темы --- */
+    --color-bg:      #f0ebe3;  /* Фон всей страницы */
+    --color-surface: #ffffff;  /* Фон карточек */
+    --color-border:  #e0d8cf;  /* Цвет рамок */
+    --color-text:    #1a1a2e;  /* Основной цвет текста */
+    --color-muted:   #8b8ba0;  /* Приглушённый (серый) текст */
+
+    /* --- Акцентные цвета --- */
+    --color-accent:  #ff6b6b;  /* Коралловый */
+    --color-success: #2ecc71;  /* Зелёный (выполнено) */
+    --color-warning: #f39c12;  /* Оранжевый */
+
+    /* --- Тени (box-shadow) --- */
+    --shadow-sm: 3px 3px 0px #d4cdc6;
+    --shadow-md: 5px 5px 0px #c8c0b7;
+
+    /* --- Прочие настройки --- */
+    --radius:    12px;    /* Скругление углов карточек */
+    --radius-sm: 8px;     /* Скругление меньших элементов */
+    --speed:     0.25s;   /* Скорость переходов (анимаций) */
+    --font:      'Nunito', sans-serif;  /* Шрифт (сначала Google, потом резервный) */
+}
+
+/*
+   Тёмная тема!
+   Мы просто "перезаписываем" те же переменные.
+   Весь остальной CSS остаётся прежним — меняются только цвета.
+   body.dark означает: элемент body, у которого есть класс "dark".
+*/
+body.dark {
+    --color-bg:      #0f0f23;
+    --color-surface: #1a1a35;
+    --color-border:  #2d2d50;
+    --color-text:    #e8e8f0;
+    --color-muted:   #7070a0;
+    --shadow-sm:     3px 3px 0px #0a0a18;
+    --shadow-md:     5px 5px 0px #080816;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 2: СБРОС СТАНДАРТНЫХ СТИЛЕЙ (CSS Reset)
+   
+   У браузера есть СВОИ дефолтные стили.
+   Они разные в разных браузерах — это проблема.
+   Мы сбрасываем самое важное, чтобы начать "с чистого листа".
+   
+   * — универсальный селектор. Применяется ко ВСЕМ элементам.
+   ::before и ::after — псевдоэлементы (создаются через CSS).
+==================================================== */
+*, *::before, *::after {
+    margin: 0;          /* Убираем внешние отступы */
+    padding: 0;         /* Убираем внутренние отступы */
+    
+    /*
+       box-sizing: border-box — ОЧЕНЬ важная настройка!
+       По умолчанию: ширина 200px + padding 20px = реальная ширина 240px (неудобно)
+       С border-box:  ширина 200px + padding 20px = реальная ширина 200px (логично!)
+    */
+    box-sizing: border-box;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 3: ОСНОВНЫЕ СТИЛИ СТРАНИЦЫ
+==================================================== */
+body {
+    font-family: var(--font);           /* Шрифт из переменной */
+    background-color: var(--color-bg);  /* Фон из переменной */
+    color: var(--color-text);           /* Цвет текста из переменной */
+    min-height: 100vh;                  /* Минимальная высота = высота экрана */
+    
+    /*
+       transition — плавный переход при смене значений CSS.
+       Формат: transition: свойство длительность функция
+       Это и есть "анимация смены темы"!
+    */
+    transition: background-color var(--speed), color var(--speed);
+    
+    /* Декоративный точечный паттерн на фоне */
+    background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 4: ШАПКА (HEADER)
+   
+   display: flex — это FLEXBOX.
+   Flexbox — система расположения элементов в ряд или столбец.
+   Без flexbox элементы стоят друг под другом.
+   С flexbox мы управляем их выравниванием и распределением.
+==================================================== */
+.header {
+    display: flex;                   /* Включаем Flexbox! */
+    justify-content: space-between;  /* Дочерние элементы: по краям */
+    align-items: center;             /* По вертикали: по центру */
+    
+    padding: 16px 30px;  /* padding: верх/низ лево/право */
+    background-color: var(--color-surface);
+    border-bottom: 2px solid var(--color-border);
+    
+    /*
+       position: sticky — "прилипает" к верху экрана при прокрутке.
+       top: 0 — прилипает именно к верхнему краю.
+       z-index: 100 — шапка "поверх" остальных элементов.
+    */
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background-color var(--speed);
+}
+
+/* Класс внутри шапки: логотип + название */
+.header__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;  /* gap — расстояние между flex-элементами */
+}
+
+.header__logo {
+    font-size: 1.8rem;  /* rem — относительная единица (= 18px если базовый 10px) */
+}
+
+.header__title {
+    font-size: 1.4rem;
+    font-weight: 900;       /* Жирность: 100 (тонкий) - 900 (очень жирный) */
+    letter-spacing: -0.5px; /* Межбуквенный интервал (отрицательный = теснее) */
+    color: var(--color-accent);
+}
+
+.header__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header__time {
+    display: flex;
+    flex-direction: column; /* flex-direction: column — элементы идут ВНИЗ (столбиком) */
+    align-items: flex-end;  /* Выравнивание по правому краю */
+}
+
+.clock {
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-family: monospace;   /* Моноширинный шрифт: все символы одной ширины */
+    letter-spacing: 2px;
+}
+
+.date {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 5: КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
+==================================================== */
+.btn-theme {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;        /* 50% = идеальный круг */
+    border: 2px solid var(--color-border);
+    background: transparent;
+    font-size: 1.2rem;
+    cursor: pointer;           /* Курсор-рука при наведении */
+    transition: all var(--speed);  /* "all" — анимируем ВСЕ изменения */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+}
+
+/* :hover — применяется когда мышь над элементом */
+.btn-theme:hover {
+    transform: rotate(20deg) scale(1.1);
+    /*
+       transform — трансформирует элемент (не влияет на поток):
+       rotate() — поворот в градусах
+       scale()  — масштаб (1.1 = увеличить на 10%)
+    */
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 6: ОСНОВНАЯ ОБЛАСТЬ КОНТЕНТА
+==================================================== */
+.main {
+    max-width: 680px;   /* Максимальная ширина. На больших экранах не растянется */
+    margin: 30px auto;  /* auto по горизонтали = центрирование */
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column; /* Секции идут одна под другой */
+    gap: 20px;              /* Промежуток 20px между каждой секцией */
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 7: КАРТОЧКИ (CARDS)
+   
+   Общий стиль для блоков-карточек.
+   Один класс .card — один набор стилей.
+   Это принцип DRY: Don't Repeat Yourself (Не повторяй себя).
+==================================================== */
+.card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-md);  /* тень: смещение-X смещение-Y размытие цвет */
+    transition: background-color var(--speed), border-color var(--speed);
+}
+
+/* Заголовок карточки */
+.card__title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;  /* Все буквы заглавные через CSS (не меняем HTML!) */
+    letter-spacing: 2px;
+    color: var(--color-muted);
+    margin-bottom: 16px;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 8: ПОЛЕ ВВОДА + КНОПКА
+==================================================== */
+.input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.input-field {
+    flex: 1;  /* flex: 1 — "займи всё доступное место в строке" */
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 600;
+    outline: none;   /* Убираем стандартную синюю рамку браузера */
+    transition: border-color var(--speed), background-color var(--speed);
+}
+
+/* Когда поле активно (в нём стоит курсор) */
+.input-field:focus {
+    border-color: var(--color-accent);
+}
+
+/* Стиль плейсхолдера */
+.input-field::placeholder {
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.btn-add {
+    padding: 12px 22px;
+    background-color: var(--color-accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;   /* Текст не переносится на новую строку */
+    transition: all var(--speed);
+    
+    /* Эффект "объёма" — тень снизу, как у физической кнопки */
+    box-shadow: 0 5px 0 #d44;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);   /* Поднимаемся вверх */
+    box-shadow: 0 7px 0 #d44;     /* Тень становится больше */
+}
+
+/* :active — когда кнопка нажата (мышь удерживается) */
+.btn-add:active {
+    transform: translateY(3px);   /* "Проваливаемся" вниз */
+    box-shadow: 0 2px 0 #d44;    /* Тень уменьшается */
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 9: СЕТКА СТАТИСТИКИ
+   
+   CSS GRID — другая система расположения элементов.
+   Если Flexbox — это 1D (строка ИЛИ столбец),
+   то Grid — это 2D (строки И столбцы одновременно).
+   
+   Здесь мы делаем 3 равные колонки:
+   grid-template-columns: repeat(3, 1fr)
+   repeat(3, ...) — повтори 3 раза
+   1fr — одна "доля" (fraction) от доступного пространства
+==================================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);  /* 3 равные колонки */
+    gap: 15px;
+}
+
+.stat-card {
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+    text-align: center;    /* Выравнивание текста по центру */
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform var(--speed), background-color var(--speed);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);  /* "Всплывает" вверх при наведении */
+}
+
+.stat-card__icon { font-size: 1.5rem; }
+
+.stat-card__num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1;  /* Межстрочный интервал */
+}
+
+/*
+   Классы с модификаторами (--total, --done, --left).
+   Это подход BEM: Block__Element--Modifier.
+   Каждая карточка имеет свой цвет числа.
+*/
+.stat-card--total .stat-card__num { color: var(--color-accent); }
+.stat-card--done  .stat-card__num { color: var(--color-success); }
+.stat-card--left  .stat-card__num { color: var(--color-warning); }
+
+.stat-card__label {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 10: СПИСОК ЗАДАЧ
+==================================================== */
+.task-list {
+    list-style: none; /* Убираем стандартные маркеры-точки у <ul> */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Один элемент задачи <li> */
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    
+    /* Цветная полоска слева — визуальный акцент */
+    border-left: 5px solid var(--color-accent);
+    
+    /* Анимация появления новой задачи */
+    animation: slideIn 0.3s ease-out;
+    transition: all var(--speed);
+}
+
+.task-item:hover {
+    transform: translateX(4px);  /* Сдвигаемся вправо при наведении */
+}
+
+/* Стиль ВЫПОЛНЕННОЙ задачи (класс добавляет JavaScript) */
+.task-item.is-done {
+    opacity: 0.6;                      /* Прозрачность */
+    border-left-color: var(--color-success); /* Меняем цвет полоски */
+}
+
+/* Зачёркнутый текст у выполненной задачи */
+.task-item.is-done .task-text {
+    text-decoration: line-through;
+    color: var(--color-muted);
+}
+
+/* Чекбокс */
+.task-check {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: var(--color-success);  /* Цвет самого чекбокса */
+    flex-shrink: 0;   /* Не позволяем чекбоксу сжиматься */
+}
+
+/* Текст задачи */
+.task-text {
+    flex: 1;        /* Занимает всё свободное место */
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.4;
+    word-break: break-word;  /* Перенос длинных слов */
+    transition: all var(--speed);
+}
+
+/* Кнопка удаления 🗑️ */
+.task-del {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    opacity: 0.3;   /* Почти прозрачная по умолчанию */
+    padding: 5px 7px;
+    border-radius: 6px;
+    transition: all var(--speed);
+    color: var(--color-text);
+    flex-shrink: 0;
+}
+
+.task-del:hover {
+    opacity: 1;
+    /* Полупрозрачный красный фон (#ff6b6b с 15% прозрачностью) */
+    background-color: #ff6b6b25;
+    transform: scale(1.15);
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 11: ПУСТОЕ СОСТОЯНИЕ (Empty State)
+==================================================== */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-state__icon { font-size: 3rem; margin-bottom: 10px; }
+.empty-state__text {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-muted);
+}
+.empty-state__sub  {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    margin-top: 5px;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 13: АНИМАЦИИ (@keyframes)
+   
+   @keyframes — определяет пошаговую анимацию.
+   from / 0%  — начальное состояние
+   to   / 100% — конечное состояние
+   Можно задавать промежуточные: 0%, 50%, 100%
+   
+   Затем применяем: animation: имя длительность функция;
+==================================================== */
+
+/* Задача "выезжает" сверху при добавлении */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* "Пульсация" для чисел статистики */
+@keyframes pop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+/* Класс .pop добавляет JavaScript для запуска анимации */
+.pop {
+    animation: pop 0.35s ease;
+}
+
+
+/* ====================================================
+   РАЗДЕЛ 14: АДАПТИВНОСТЬ (Responsive Design)
+   
+   @media — медиа-запрос. Применяет стили при условии.
+   max-width: 500px — "если экран уже 500px (мобильный)"
+   
+   Это CSS для мобильных телефонов!
+==================================================== */
+@media (max-width: 500px) {
+    .header {
+        padding: 12px 16px;
+    }
+
+    .main {
+        padding: 0 12px;
+        margin: 16px auto;
+    }
+
+    /* На маленьком экране кнопка "Добавить" — под полем */
+    .input-row {
+        flex-direction: column;
+    }
+
+    .stats-grid {
+        gap: 8px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .stat-card__num {
+        font-size: 1.8rem;
+    }
+}

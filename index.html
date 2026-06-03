@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--
+    DOCTYPE — это НЕ тег. Это сигнал браузеру:
+    "Рендери страницу по современным стандартам HTML5"
+-->
+
+<!-- lang="ru" — подсказка браузеру и поисковику: страница на русском -->
+<html lang="ru">
+
+<head>
+    <!--
+        <head> — "голова" документа. Здесь НЕТ видимого контента.
+        Только настройки, подключения файлов и метаданные.
+    -->
+
+    <!-- Кодировка символов — без этого кириллица может "сломаться" -->
+    <meta charset="UTF-8">
+
+    <!-- Адаптивность: ширина страницы = ширине устройства -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Текст во вкладке браузера -->
+    <title>МоиДела 🚀</title>
+
+    <!-- Подключаем красивый шрифт Nunito из Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Подключаем НАШИ стили (файл должен лежать рядом с index.html) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--
+        <body> — "тело" документа. Всё что здесь — отображается на странице.
+
+        Семантические теги — это теги со смыслом.
+        Например: <header> — шапка, <main> — основной контент, <footer> — подвал.
+        Браузер и поисковики их "понимают", что хорошо для SEO и доступности.
+    -->
+
+
+    <!-- =====================================================
+         ШАПКА САЙТА
+         <header> — верхняя часть сайта: логотип + навигация
+    ===================================================== -->
+    <header class="header">
+
+        <!-- Левая часть шапки: логотип + название -->
+        <div class="header__brand">
+            <span class="header__logo">✅</span>
+            <h1 class="header__title">МоиДела</h1>
+        </div>
+
+        <!-- Правая часть шапки: часы + кнопка темы -->
+        <div class="header__right">
+            <div class="header__time">
+                <!-- id — уникальный идентификатор. По нему JS находит элемент -->
+                <span id="clock" class="clock">00:00:00</span>
+                <span id="dateEl" class="date">...</span>
+            </div>
+            <!-- Кнопка переключения тёмной/светлой темы -->
+            <button id="themeBtn" class="btn-theme" title="Сменить тему">🌙</button>
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         ОСНОВНОЙ КОНТЕНТ
+         <main> — главная смысловая часть страницы (один на странице)
+    ===================================================== -->
+    <main class="main">
+
+
+        <!-- БЛОК: Добавление задачи
+             <section> — логически самостоятельный раздел страницы -->
+        <section class="card card--add">
+            <!-- h2 — заголовок второго уровня (h1 — самый важный) -->
+            <h2 class="card__title">Новая задача</h2>
+
+            <!-- Группа: поле ввода + кнопка рядом -->
+            <div class="input-row">
+                <!--
+                    <input> — поле ввода. Это пустой (самозакрывающийся) тег.
+                    type="text" — тип: обычный текст
+                    id — для JS
+                    placeholder — подсказка внутри поля (исчезает при вводе)
+                    maxlength — ограничение на количество символов
+                -->
+                <input
+                    id="taskInput"
+                    class="input-field"
+                    type="text"
+                    placeholder="Что нужно сделать? ✏️"
+                    maxlength="80"
+                >
+
+                <!--
+                    <button> — кнопка. Текст между тегами — это её надпись.
+                    По этой кнопке JavaScript будет "слушать" клики.
+                -->
+                <button id="addBtn" class="btn-add">+ Добавить</button>
+            </div>
+        </section>
+
+
+        <!-- БЛОК: Статистика -->
+        <!-- div — универсальный блок-контейнер (без семантического смысла) -->
+        <div class="stats-grid">
+
+            <div class="stat-card stat-card--total">
+                <span class="stat-card__icon">📋</span>
+                <!-- Сюда JS будет вставлять числа -->
+                <strong id="totalCount" class="stat-card__num">0</strong>
+                <span class="stat-card__label">Всего</span>
+            </div>
+
+            <div class="stat-card stat-card--done">
+                <span class="stat-card__icon">🎉</span>
+                <strong id="doneCount" class="stat-card__num">0</strong>
+                <span class="stat-card__label">Готово</span>
+            </div>
+
+            <div class="stat-card stat-card--left">
+                <span class="stat-card__icon">⏳</span>
+                <strong id="leftCount" class="stat-card__num">0</strong>
+                <span class="stat-card__label">Осталось</span>
+            </div>
+
+        </div>
+
+
+        <!-- БЛОК: Список задач -->
+        <section class="card card--tasks">
+            <h2 class="card__title">Мои задачи</h2>
+
+            <!--
+                <ul> — ненумерованный список (unordered list)
+                JavaScript будет динамически добавлять сюда <li> теги с задачами
+            -->
+            <ul id="taskList" class="task-list"></ul>
+
+            <!--
+                Это сообщение показывается когда список пуст.
+                JavaScript будет скрывать/показывать его.
+            -->
+            <div id="emptyState" class="empty-state">
+                <p class="empty-state__icon">🌟</p>
+                <p class="empty-state__text">Пока пусто!</p>
+                <p class="empty-state__sub">Добавь свою первую задачу 👆</p>
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!--
+        ВАЖНО: <script> подключается В КОНЦЕ <body>, а не в <head>!
+        Почему? Когда браузер встречает <script>, он останавливается
+        и выполняет его. Если HTML ещё не загрузился — JS не найдёт
+        нужные элементы. Поэтому — всегда в конце!
+    -->
+    <script src="script.js"></script>
+
+</body>
+</html>
